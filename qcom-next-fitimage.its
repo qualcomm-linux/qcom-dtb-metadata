@@ -201,6 +201,10 @@
 			data = /incbin/("./arch/arm64/boot/dts/qcom/monaco-evk-ifp-mezzanine.dtbo");
 			type = "flat_dt";
 		};
+		fdt-monaco-evk-staging.dtbo {
+			data = /incbin/("./arch/arm64/boot/dts/qcom/monaco-evk-staging.dtbo");
+			type = "flat_dt";
+		};
 		fdt-lemans-evk-camera-csi1-imx577.dtbo {
 			data = /incbin/("./arch/arm64/boot/dts/qcom/lemans-evk-camera-csi1-imx577.dtbo");
 			type = "flat_dt";
@@ -826,6 +830,14 @@
 		conf-109 {
 			compatible = "qcom,qcs9075-iot-subtype1-el2kvm-staging";
 			fdt = "fdt-lemans-evk.dtb", "fdt-lemans-evk-ifp-mezzanine.dtbo", "fdt-lemans-staging.dtbo", "fdt-lemans-el2.dtbo", "fdt-lemans-evk-staging.dtbo";
+		};
+		conf-110 {
+			compatible = "qcom,qcs8275-iot-subtype3-staging";
+			fdt = "fdt-monaco-evk-el2.dtb", "fdt-monaco-evk-ifp-mezzanine.dtbo", "fdt-monaco-evk-staging.dtbo";
+		};
+		conf-111 {
+			compatible = "qcom,qcs8275-iot-subtype3-el2gh-staging";
+			fdt = "fdt-monaco-evk.dtb", "fdt-monaco-evk-ifp-mezzanine.dtbo", "fdt-monaco-evk-staging.dtbo";
 		};
 	};
 };
