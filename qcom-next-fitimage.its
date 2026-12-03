@@ -392,6 +392,10 @@
 			data = /incbin/("./arch/arm64/boot/dts/qcom/hamoa-advantech-som-db5830.dtb");
 			type = "flat_dt";
 		};
+		fdt-kalambo-crd-camx.dtbo {
+			data = /incbin/("./arch/arm64/boot/dts/qcom/kalambo-crd-camx.dtbo");
+			type = "flat_dt";
+		};
 	};
 
 	configurations {
@@ -838,6 +842,10 @@
 		conf-111 {
 			compatible = "qcom,qcs8275-iot-subtype3-el2gh-staging";
 			fdt = "fdt-monaco-evk.dtb", "fdt-monaco-evk-ifp-mezzanine.dtbo", "fdt-monaco-evk-staging.dtbo";
+		};
+		conf-112 {
+			compatible = "qcom,kalambo-crd-camx";
+			fdt = "fdt-kalambo-crd.dtb", "fdt-kalambo-crd-camx.dtbo";
 		};
 	};
 };
