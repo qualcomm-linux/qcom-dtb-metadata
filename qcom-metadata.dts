@@ -336,6 +336,40 @@
 		};
 	};
 
+	feature-code {
+		fcaa {
+			feature-code-id = <0x1>;
+		};
+
+		fcab {
+			feature-code-id = <0x2>;
+		};
+
+		fcac {
+			feature-code-id = <0x3>;
+		};
+
+		fcad {
+			feature-code-id = <0x4>;
+		};
+
+		fcae {
+			feature-code-id = <0x5>;
+		};
+
+		fcaf {
+			feature-code-id = <0x6>;
+		};
+
+		fcag {
+			feature-code-id = <0x7>;
+		};
+
+		fcah {
+			feature-code-id = <0x8>;
+		};
+	};
+
 	oem {
 
 	};
