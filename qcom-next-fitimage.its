@@ -181,6 +181,18 @@
 			data = /incbin/("./arch/arm64/boot/dts/qcom/x1-el2.dtbo");
 			type = "flat_dt";
 		};
+		fdt-lemans-el2.dtbo {
+			data = /incbin/("./arch/arm64/boot/dts/qcom/lemans-el2.dtbo");
+			type = "flat_dt";
+		};
+		fdt-lemans-evk-staging.dtbo {
+			data = /incbin/("./arch/arm64/boot/dts/qcom/lemans-evk-staging.dtbo");
+			type = "flat_dt";
+		};
+		fdt-lemans-staging.dtbo {
+			data = /incbin/("./arch/arm64/boot/dts/qcom/lemans-staging.dtbo");
+			type = "flat_dt";
+		};
 		fdt-lemans-evk-ifp-mezzanine.dtbo {
 			data = /incbin/("./arch/arm64/boot/dts/qcom/lemans-evk-ifp-mezzanine.dtbo");
 			type = "flat_dt";
@@ -798,6 +810,22 @@
 		conf-105 {
 			compatible = "qcom,qcs9075-iot-subtype1-camx";
 			fdt = "fdt-lemans-evk-el2.dtb", "fdt-lemans-evk-ifp-mezzanine.dtbo", "fdt-lemans-evk-camx.dtbo", "fdt-lemans-camx-el2.dtb", "fdt-lemans-evk-sd-card.dtbo";
+		};
+		conf-106 {
+			compatible = "qcom,qcs9075-iot-subtype0-staging";
+			fdt = "fdt-lemans-evk.dtb", "fdt-lemans-evk-ifp-mezzanine.dtbo", "fdt-lemans-staging.dtbo", "fdt-lemans-evk-staging.dtbo";
+		};
+		conf-107 {
+			compatible = "qcom,qcs9075-iot-subtype0-el2kvm-staging";
+			fdt = "fdt-lemans-evk.dtb", "fdt-lemans-evk-ifp-mezzanine.dtbo", "fdt-lemans-staging.dtbo", "fdt-lemans-el2.dtbo", "fdt-lemans-evk-staging.dtbo";
+		};
+		conf-108 {
+			compatible = "qcom,qcs9075-iot-subtype1-staging";
+			fdt = "fdt-lemans-evk.dtb", "fdt-lemans-evk-ifp-mezzanine.dtbo", "fdt-lemans-staging.dtbo", "fdt-lemans-evk-staging.dtbo";
+		};
+		conf-109 {
+			compatible = "qcom,qcs9075-iot-subtype1-el2kvm-staging";
+			fdt = "fdt-lemans-evk.dtb", "fdt-lemans-evk-ifp-mezzanine.dtbo", "fdt-lemans-staging.dtbo", "fdt-lemans-el2.dtbo", "fdt-lemans-evk-staging.dtbo";
 		};
 	};
 };
