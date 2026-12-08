@@ -38,7 +38,7 @@ The Flattened Image Tree Specification (FITSpec) suggests the possible image sel
 2. This implementation uses a metadata binary structured in DT format for selecting the appropriate configuration. A node, named fdt-qcom-metadata.dtb, for metadata binary is provided under images node in the FIT tree with type “qcom_metadata”.
 3. The compatible string suffixes in the FIT tree can be put in any order but node corresponding to each suffix must be present in the qcom-dtb-metadata binary.
 If any new suffix is introduced, it must be added to metadata (pls refer qcom-dtb-metadata.dts below this section). The new suffix sub-node must be added under the relevant node.
-   - Suggested pattern: `<soc>-<soc-sku>-<socver>-<board>-<boardrev>-<board-subtype-peripheral-subtype>-<board-subtype-storage-type>-<board-subtype-memory-size>-<softsku>-<oem>`
+   - Suggested pattern: `<soc>-<soc-sku>-<feature-code>-<socver>-<board>-<boardrev>-<board-subtype-peripheral-subtype>-<board-subtype-storage-type>-<board-subtype-memory-size>-<softsku>-<oem>`
 4. There is to be build-time check to find any gaps/disparity between the compatible string suffixes versus their metadata definitions.
 5. Each of the suffixes inside the compatible string need to be exact match for a DTB to get selected. Upon any mismatch a configuration is rejected, and search moves ahead with other available configurations.
 6. The compatible string that gets matched has its corresponding DTB(O)s selected for boot up.
@@ -57,7 +57,7 @@ The qcom-fitimage.its file is the base configuration used to generate FIT images
  
 ### DTB Metadata Description and Parsing
  
-- The QCOM metadata supports soc, soc-sku, socver, board, boardrev, board-subtype-peripheral-subtype, board-subtype-storage-type, board-subtype-memory-size, softsku and oem DT nodes. Sub-nodes of respective type can be added under each node.
+- The QCOM metadata supports soc, soc-sku, socver, board, boardrev, board-subtype-peripheral-subtype, board-subtype-storage-type, board-subtype-memory-size, softsku, feature-code and oem DT nodes. Sub-nodes of respective type can be added under each node.
 
 - The SoC specific identifiers are encapsulated in DT properties named msm-id and socver-id.
 
@@ -136,7 +136,12 @@ Note:
 - Each sub-node under softsku node must contain a property named softsku-id which is of <u32> type.
 The softsku-id represents the software SKU. It is added for soft SKU (license) based selection of DT.
 
+- Each sub-node under feature-code node must contain a property named feature-code-id which is of <u32> type.
+The feature-code-id represents the SoC feature code, which is the SKU suffix of the part name (e.g. AD in IQ10800MD-AD) and tells which hardware blocks are fused off. The sub-node is named after the feature code with an "fc" prefix, e.g. fcad for feature code AD (0x4).
+
 - The msm-id and socver-id get compared with the chip identifier value read from the SoC.
+
+- The feature-code-id gets compared with the feature code published by the boot firmware in the socinfo SMEM item.
 
 - The board-id, boardrev-id and board-subtype-peripheral-subtype and oem-id get compared with the hardware description values (Configuration Data Table - CDT) flashed on the board's persistent memory.
 
