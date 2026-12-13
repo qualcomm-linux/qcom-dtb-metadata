@@ -177,10 +177,6 @@
 			data = /incbin/("./arch/arm64/boot/dts/qcom/monaco-camx-el2.dtbo");
 			type = "flat_dt";
 		};
-		fdt-x1-el2.dtbo {
-			data = /incbin/("./arch/arm64/boot/dts/qcom/x1-el2.dtbo");
-			type = "flat_dt";
-		};
 		fdt-lemans-el2.dtbo {
 			data = /incbin/("./arch/arm64/boot/dts/qcom/lemans-el2.dtbo");
 			type = "flat_dt";
@@ -392,6 +388,10 @@
 			data = /incbin/("./arch/arm64/boot/dts/qcom/hamoa-advantech-som-db5830.dtb");
 			type = "flat_dt";
 		};
+		fdt-hamoa-advantech-som-db5830-el2.dtb {
+			data = /incbin/("./arch/arm64/boot/dts/qcom/hamoa-advantech-som-db5830-el2.dtb");
+			type = "flat_dt";
+		};
 		fdt-kalambo-crd-camx.dtbo {
 			data = /incbin/("./arch/arm64/boot/dts/qcom/kalambo-crd-camx.dtbo");
 			type = "flat_dt";
@@ -521,7 +521,7 @@
 		};
 		conf-31 {
 			compatible = "qcom,hamoa-evk-el2kvm";
-			fdt = "fdt-hamoa-iot-evk.dtb", "fdt-hamoa-iot-evk-camera-imx577.dtbo", "fdt-x1-el2.dtbo";
+			fdt = "fdt-hamoa-iot-evk-el2.dtb", "fdt-hamoa-iot-evk-camera-imx577.dtbo";
 		};
 		conf-32 {
 			compatible = "qcom,qcs9075-iot-subtype1";
@@ -561,11 +561,11 @@
 		};
 		conf-41 {
 			compatible = "qcom,hamoa-evk-camx-el2kvm";
-			fdt = "fdt-hamoa-iot-evk.dtb", "fdt-hamoa-evk-camx.dtbo", "fdt-x1-el2.dtbo", "fdt-hamoa-camx-el2.dtbo";
+			fdt = "fdt-hamoa-iot-evk-el2.dtb", "fdt-hamoa-evk-camx.dtbo", "fdt-hamoa-camx-el2.dtbo";
 		};
 		conf-42 {
 			compatible = "qcom,purwa-evk-camx-el2kvm";
-			fdt = "fdt-purwa-iot-evk.dtb", "fdt-purwa-evk-camx.dtbo", "fdt-x1-el2.dtbo", "fdt-purwa-camx-el2.dtbo";
+			fdt = "fdt-purwa-iot-evk-el2.dtb", "fdt-purwa-evk-camx.dtbo", "fdt-purwa-camx-el2.dtbo";
 		};
 		conf-43 {
 			compatible = "qcom,sm8750-mtp";
@@ -589,7 +589,7 @@
 		};
 		conf-48 {
 			compatible = "qcom,hamoa-evk-el2kvm-staging";
-			fdt = "fdt-hamoa-iot-evk.dtb", "fdt-hamoa-iot-evk-camera-imx577.dtbo", "fdt-hamoa-evk-staging.dtbo", "fdt-x1-el2.dtbo", "fdt-hamoa-staging.dtbo";
+			fdt = "fdt-hamoa-iot-evk-el2.dtb", "fdt-hamoa-iot-evk-camera-imx577.dtbo", "fdt-hamoa-evk-staging.dtbo", "fdt-hamoa-staging.dtbo";
 		};
 		conf-49 {
 			compatible = "qcom,glymur-crd-camx";
@@ -649,7 +649,7 @@
 		};
 		conf-63 {
 			compatible = "qcom,purwa-evk-el2kvm-staging";
-			fdt = "fdt-purwa-iot-evk.dtb", "fdt-purwa-evk-staging.dtbo", "fdt-x1-el2.dtbo", "fdt-purwa-staging.dtbo";
+			fdt = "fdt-purwa-iot-evk-el2.dtb", "fdt-purwa-evk-staging.dtbo", "fdt-purwa-staging.dtbo";
 		};
 		conf-64 {
 			compatible = "qcom,qcs8275-iot-subtype4";
@@ -809,7 +809,7 @@
 		};
 		conf-103 {
 			compatible = "qcom,hamoa-come-el2kvm";
-			fdt = "fdt-hamoa-advantech-som-db5830.dtb", "fdt-x1-el2.dtbo";
+			fdt = "fdt-hamoa-advantech-som-db5830-el2.dtb";
 		};
 		conf-104 {
 			compatible = "qcom,glymursip-crd";
