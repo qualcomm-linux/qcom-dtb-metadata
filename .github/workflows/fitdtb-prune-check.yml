@@ -47,6 +47,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          # Bootstrap only: until fitdtb-kernel-sync.yml is on the default
+          # branch (i.e. before the PR adding it merges) there is no kernel to
+          # check against, and GitHub cannot look the workflow up by name.
+          if ! gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/fitdtb-kernel-sync.yml" --silent 2>/dev/null; then
+            echo "::warning::fitdtb-kernel-sync.yml is not on the default branch yet; skipping the FIT DTB prune check. After merge, run 'FIT DTB kernel sync' via workflow_dispatch."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           # schedule/workflow_dispatch runs execute this repository's own code
           # from main; PR runs cannot produce them, so the artifact can't be
           # substituted from a fork.
@@ -61,6 +69,7 @@ jobs:
           echo "run-id=${RUN_ID}" >> "$GITHUB_OUTPUT"
 
       - name: Download kernel deb
+        if: steps.sync.outputs.skip != 'true'
         uses: actions/download-artifact@v4
         with:
           name: ubuntu-qcom-kernel-modules
@@ -69,11 +78,13 @@ jobs:
           github-token: ${{ github.token }}
 
       - name: Install dependencies
+        if: steps.sync.outputs.skip != 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y device-tree-compiler u-boot-tools mtools
 
       - name: Build FIT DTB image and check pruned entries
+        if: steps.sync.outputs.skip != 'true'
         run: |
           set -euo pipefail
           # shellcheck disable=SC1091
@@ -85,7 +96,7 @@ jobs:
           ./ci/check-fitdtb-prune.sh --kernel-deb "kernel/${KERNEL_DEB}" --soc ${FIT_SOCS} --out dtb.bin
 
       - name: Upload dtb.bin
-        if: always()
+        if: always() && steps.sync.outputs.skip != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: fitdtb-dtb-bin
