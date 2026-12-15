@@ -1,0 +1,40 @@
+# FIT DTB prune exceptions
+#
+# Entries that ci/check-fitdtb-prune.sh tolerates being dropped by
+# build-dtb-image.sh --prune when building against the latest nightly
+# ubuntu-qcom-kernel linux-modules deb. Anything pruned that is not listed
+# here fails the "FIT DTB prune check" workflow.
+#
+# Seeded with the entries pruned against linux-modules-7.0.0-1019-qcom
+# (7.0.0-1019.23+qcom254) so the check can be enabled without blocking PRs.
+# Remove an entry once its DTB lands in the kernel; the check warns about
+# entries that are no longer pruned.
+#
+# Format: fdt:<dtb(o) basename> | conf:<configuration compatible>
+# Shell glob patterns are accepted. Trailing '#' comments are ignored.
+
+# fdt images whose DTB/DTBO is missing from the kernel
+fdt:glymur-qcb.dtb
+fdt:glymur-sip-crd.dtb
+fdt:monaco-arduino-monza-el2.dtb
+fdt:monaco-evk-emmc.dtbo
+fdt:monaco-evk-sd-card.dtbo
+fdt:qcs5430-fps-camx.dtbo
+fdt:qcs6490-rb3gen2-industrial-mezzanine-bt-uart.dtb
+
+# configurations dropped because they reference a missing DTB
+conf:qcom,glymur-qcb
+conf:qcom,glymursip-crd
+conf:qcom,qcs5430-iot-camx
+conf:qcom,qcs5430-iot-camx-el2gh
+conf:qcom,qcs5430-iot-subtype2-camx-el2gh
+conf:qcom,qcs6490-iot-subtype13
+conf:qcom,qcs8275-iot
+conf:qcom,qcs8275-iot-camx
+conf:qcom,qcs8275-iot-camx-el2gh
+conf:qcom,qcs8275-iot-camx-el2gh-emmc
+conf:qcom,qcs8275-iot-camx-emmc
+conf:qcom,qcs8275-iot-emmc
+conf:qcom,qcs8275-iot-subtype3
+conf:qcom,qcs8275-iot-subtype3-emmc
+conf:qcom,qcs8275-iot-subtype4

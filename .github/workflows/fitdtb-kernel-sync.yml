@@ -1,0 +1,98 @@
+name: FIT DTB kernel sync
+
+# Fetches the latest nightly ubuntu-qcom-kernel linux-modules deb from the
+# private S3 bucket (lecore self-hosted runner only) and stores it as a
+# workflow artifact for fitdtb-prune-check.yml to use on every PR.
+#
+# Only schedule and workflow_dispatch trigger this, so it always runs this
+# repository's own code from a branch here, never PR code. The PR check picks
+# the newest successful run of this workflow on main.
+
+on:
+  schedule:
+    # ubuntu-qcom-kernel nightly starts 21:17 UTC; pick it up a few hours later.
+    - cron: "37 1 * * *"
+  workflow_dispatch:
+    inputs:
+      kernel-build-run-id:
+        description: "Pin an ubuntu-qcom-kernel build (<run_id>-<attempt>). Empty = latest nightly."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fitdtb-kernel-sync
+  cancel-in-progress: false
+
+jobs:
+  fetch-kernel:
+    name: Fetch nightly ubuntu-qcom-kernel modules deb
+    runs-on: [self-hosted, lecore-prd-u2404-arm64-xlrg-od-ephem]
+    steps:
+      - name: Download linux-modules deb from S3
+        env:
+          BUCKET: qli-prd-lecore-gh-artifacts
+          ORG_NAME: ${{ github.repository_owner }}
+          # Only the ubuntu-qcom-kernel schedule writes pkg/scheduled/; pinned
+          # engineering builds may also be in pkg/temp/.
+          LANE: pkg/scheduled/ubuntu-qcom-kernel
+          PIN_LANES: pkg/scheduled/ubuntu-qcom-kernel pkg/temp/ubuntu-qcom-kernel
+          KERNEL_BUILD_RUN_ID: ${{ inputs.kernel-build-run-id }}
+        run: |
+          set -euo pipefail
+
+          if [[ -n "$KERNEL_BUILD_RUN_ID" ]]; then
+            [[ "$KERNEL_BUILD_RUN_ID" =~ ^[0-9]+-[0-9]+$ ]] \
+              || { echo "::error::kernel-build-run-id must look like <run_id>-<attempt>"; exit 1; }
+            BUILD_ID="$KERNEL_BUILD_RUN_ID"
+            LANE=""
+            for lane in $PIN_LANES; do
+              keys="$(aws s3api list-objects-v2 --bucket "$BUCKET" \
+                        --prefix "${ORG_NAME}/${lane}/${BUILD_ID}/" \
+                        --max-keys 1 --query KeyCount --output text)"
+              if (( keys > 0 )); then LANE="$lane"; break; fi
+            done
+            [[ -n "$LANE" ]] || { echo "::error::build ${BUILD_ID} not found in: ${PIN_LANES}"; exit 1; }
+          else
+            BUILD_ID="$(aws s3 ls "s3://${BUCKET}/${ORG_NAME}/${LANE}/" \
+              | awk '$1 == "PRE" { c = $2; sub(/\/$/, "", c); if (c ~ /^[0-9]+-[0-9]+$/) print c }' \
+              | sort -V | tail -n1)"
+            [[ -n "$BUILD_ID" ]] || { echo "::error::no builds found under ${LANE}/"; exit 1; }
+          fi
+          echo "[INFO] ubuntu-qcom-kernel build: ${LANE}/${BUILD_ID}"
+
+          # Top-level linux-modules-* only: the qcom flavour. qcom-rt sits in
+          # rt/ and dbg packages carry no extra DTBs.
+          rm -rf kernel && mkdir -p kernel
+          aws s3 cp "s3://${BUCKET}/${ORG_NAME}/${LANE}/${BUILD_ID}/" kernel/ \
+            --recursive --exclude "*" --include "linux-modules-*.deb" \
+            --exclude "rt/*" --exclude "*-dbg*"
+
+          shopt -s nullglob
+          debs=(kernel/linux-modules-*.deb)
+          if (( ${#debs[@]} != 1 )); then
+            echo "::error::expected exactly one linux-modules deb in ${LANE}/${BUILD_ID}/, got ${#debs[@]}: ${debs[*]}"
+            exit 1
+          fi
+          DEB="$(basename "${debs[0]}")"
+          echo "[INFO] Selected: ${DEB}"
+          printf 'KERNEL_BUILD_ID=%s\nKERNEL_S3_LANE=%s\nKERNEL_DEB=%s\n' \
+            "$BUILD_ID" "$LANE" "$DEB" > kernel/kernel-info.env
+          {
+            echo "## ubuntu-qcom-kernel for FIT DTB prune check"
+            echo "- Build: \`${LANE}/${BUILD_ID}\`"
+            echo "- Deb: \`${DEB}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload kernel deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: ubuntu-qcom-kernel-modules
+          path: |
+            kernel/linux-modules-*.deb
+            kernel/kernel-info.env
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
