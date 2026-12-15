@@ -1,0 +1,94 @@
+name: FIT DTB prune check
+
+# Builds dtb.bin from this PR's ITS/DTS against the DTBs of the latest nightly
+# ubuntu-qcom-kernel linux-modules deb, mirroring the qcom-distro-images
+# "Build FIT DTB image" stage (plain build, --prune fallback), and fails if any
+# fdt image or configuration gets pruned that is not listed in
+# ci/fitdtb-prune-exceptions.txt.
+#
+# Runs entirely on PR code (workflow, scripts and metadata) on a GitHub-hosted
+# runner with a read-only token, so fork PRs are safe. The kernel deb comes
+# from the newest successful fitdtb-kernel-sync.yml run on main, which is the
+# only part that needs the private S3 bucket.
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read   # download the artifact of a fitdtb-kernel-sync.yml run
+
+concurrency:
+  group: fitdtb-prune-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Keep in sync with FIT_SOCS in qcom-distro-images
+  # scripts/ci/fit-dtb-retry-report.sh.
+  FIT_SOCS: glymur hamoa purwa qcs6490 qcs5430 qcs8275 qcs9075 shikracqm shikracqs shikraiqs
+
+jobs:
+  fitdtb-prune-check:
+    name: fitdtb-prune-check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Find latest kernel sync run
+        id: sync
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # schedule/workflow_dispatch runs execute this repository's own code
+          # from main; PR runs cannot produce them, so the artifact can't be
+          # substituted from a fork.
+          RUN_ID="$(gh run list -R "$GITHUB_REPOSITORY" -w fitdtb-kernel-sync.yml \
+                      -b main -s success -L 20 --json databaseId,event \
+                      -q '[.[] | select(.event == "schedule" or .event == "workflow_dispatch")][0].databaseId // empty')"
+          if [[ -z "$RUN_ID" ]]; then
+            echo "::error::No successful fitdtb-kernel-sync.yml run on main. Run it via workflow_dispatch."
+            exit 1
+          fi
+          echo "[INFO] Using kernel from fitdtb-kernel-sync run ${RUN_ID}"
+          echo "run-id=${RUN_ID}" >> "$GITHUB_OUTPUT"
+
+      - name: Download kernel deb
+        uses: actions/download-artifact@v4
+        with:
+          name: ubuntu-qcom-kernel-modules
+          path: kernel
+          run-id: ${{ steps.sync.outputs.run-id }}
+          github-token: ${{ github.token }}
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y device-tree-compiler u-boot-tools mtools
+
+      - name: Build FIT DTB image and check pruned entries
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC1091
+          source kernel/kernel-info.env
+          echo "[INFO] ubuntu-qcom-kernel ${KERNEL_S3_LANE}/${KERNEL_BUILD_ID}: ${KERNEL_DEB}"
+          chmod +x ./build-dtb-image.sh ./ci/check-fitdtb-prune.sh
+          # FIT_SOCS is a space-separated list; word splitting is intended.
+          # shellcheck disable=SC2086
+          ./ci/check-fitdtb-prune.sh --kernel-deb "kernel/${KERNEL_DEB}" --soc ${FIT_SOCS} --out dtb.bin
+
+      - name: Upload dtb.bin
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fitdtb-dtb-bin
+          path: dtb.bin
+          if-no-files-found: ignore
+          retention-days: 7
