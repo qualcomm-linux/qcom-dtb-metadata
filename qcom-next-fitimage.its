@@ -847,5 +847,13 @@
 			compatible = "qcom,kalambo-crd-camx";
 			fdt = "fdt-kalambo-crd.dtb", "fdt-kalambo-crd-camx.dtbo";
 		};
+		conf-113 {
+			compatible = "qcom,shikraiqs-itp-r10.0-subtype0-camx";
+			fdt = "fdt-shikra-iqs-evk.dtb", "fdt-shikra-iqs-evk-m2-wifi-bt.dtbo", "fdt-shikra-iqs-evk-camx.dtbo";
+		};
+		conf-114 {
+			compatible = "qcom,shikraiqs-itp-r8.0-subtype1-camx";
+			fdt = "fdt-shikra-iqs-evk.dtb", "fdt-shikra-iqs-evk-m2-wifi-bt.dtbo", "fdt-shikra-iqs-evk-camx.dtbo";
+		};
 	};
 };
