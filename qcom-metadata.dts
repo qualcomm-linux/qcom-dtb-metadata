@@ -434,6 +434,48 @@
 		};
 	};
 
+	pcode {
+		pc0 {
+			pcode-id = <0x1>;
+		};
+
+		pc1 {
+			pcode-id = <0x2>;
+		};
+
+		pc2 {
+			pcode-id = <0x3>;
+		};
+
+		pc3 {
+			pcode-id = <0x4>;
+		};
+
+		pc4 {
+			pcode-id = <0x5>;
+		};
+
+		pc5 {
+			pcode-id = <0x6>;
+		};
+
+		pc6 {
+			pcode-id = <0x7>;
+		};
+
+		pc7 {
+			pcode-id = <0x8>;
+		};
+
+		pc8 {
+			pcode-id = <0x9>;
+		};
+
+		pc9 {
+			pcode-id = <0xa>;
+		};
+	};
+
 	oem {
 
 	};
