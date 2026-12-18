@@ -336,6 +336,146 @@
 		};
 	};
 
+	feature-code {
+		fcaa {
+			feature-code-id = <0x1>;
+		};
+
+		fcab {
+			feature-code-id = <0x2>;
+		};
+
+		fcac {
+			feature-code-id = <0x3>;
+		};
+
+		fcad {
+			feature-code-id = <0x4>;
+		};
+
+		fcae {
+			feature-code-id = <0x5>;
+		};
+
+		fcaf {
+			feature-code-id = <0x6>;
+		};
+
+		fcag {
+			feature-code-id = <0x7>;
+		};
+
+		fcah {
+			feature-code-id = <0x8>;
+		};
+
+		fcy0 {
+			feature-code-id = <0xf1>;
+		};
+
+		fcy1 {
+			feature-code-id = <0xf2>;
+		};
+
+		fcy2 {
+			feature-code-id = <0xf3>;
+		};
+
+		fcy3 {
+			feature-code-id = <0xf4>;
+		};
+
+		fcy4 {
+			feature-code-id = <0xf5>;
+		};
+
+		fcy5 {
+			feature-code-id = <0xf6>;
+		};
+
+		fcy6 {
+			feature-code-id = <0xf7>;
+		};
+
+		fcy7 {
+			feature-code-id = <0xf8>;
+		};
+
+		fcy8 {
+			feature-code-id = <0xf9>;
+		};
+
+		fcy9 {
+			feature-code-id = <0xfa>;
+		};
+
+		fcya {
+			feature-code-id = <0xfb>;
+		};
+
+		fcyb {
+			feature-code-id = <0xfc>;
+		};
+
+		fcyc {
+			feature-code-id = <0xfd>;
+		};
+
+		fcyd {
+			feature-code-id = <0xfe>;
+		};
+
+		fcye {
+			feature-code-id = <0xff>;
+		};
+
+		fcyf {
+			feature-code-id = <0x100>;
+		};
+	};
+
+	pcode {
+		pc0 {
+			pcode-id = <0x1>;
+		};
+
+		pc1 {
+			pcode-id = <0x2>;
+		};
+
+		pc2 {
+			pcode-id = <0x3>;
+		};
+
+		pc3 {
+			pcode-id = <0x4>;
+		};
+
+		pc4 {
+			pcode-id = <0x5>;
+		};
+
+		pc5 {
+			pcode-id = <0x6>;
+		};
+
+		pc6 {
+			pcode-id = <0x7>;
+		};
+
+		pc7 {
+			pcode-id = <0x8>;
+		};
+
+		pc8 {
+			pcode-id = <0x9>;
+		};
+
+		pc9 {
+			pcode-id = <0xa>;
+		};
+	};
+
 	oem {
 
 	};
