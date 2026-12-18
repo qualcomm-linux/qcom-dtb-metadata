@@ -829,23 +829,107 @@
 		};
 		conf-108 {
 			compatible = "qcom,qcs9075-iot-subtype1-staging";
-			fdt = "fdt-lemans-evk.dtb", "fdt-lemans-evk-ifp-mezzanine.dtbo", "fdt-lemans-staging.dtbo", "fdt-lemans-evk-staging.dtbo";
+			fdt = "fdt-lemans-evk.dtb", "fdt-lemans-evk-ifp-mezzanine.dtbo", "fdt-lemans-staging.dtbo", "fdt-lemans-evk-staging.dtbo", "fdt-lemans-evk-sd-card.dtbo";
 		};
 		conf-109 {
 			compatible = "qcom,qcs9075-iot-subtype1-el2kvm-staging";
-			fdt = "fdt-lemans-evk.dtb", "fdt-lemans-evk-ifp-mezzanine.dtbo", "fdt-lemans-staging.dtbo", "fdt-lemans-el2.dtbo", "fdt-lemans-evk-staging.dtbo";
+			fdt = "fdt-lemans-evk.dtb", "fdt-lemans-evk-ifp-mezzanine.dtbo", "fdt-lemans-staging.dtbo", "fdt-lemans-el2.dtbo", "fdt-lemans-evk-staging.dtbo", "fdt-lemans-evk-sd-card.dtbo";
 		};
 		conf-110 {
 			compatible = "qcom,qcs8275-iot-subtype3-staging";
-			fdt = "fdt-monaco-evk-el2.dtb", "fdt-monaco-evk-ifp-mezzanine.dtbo", "fdt-monaco-evk-staging.dtbo";
+			fdt = "fdt-monaco-evk-el2.dtb", "fdt-monaco-evk-ifp-mezzanine.dtbo", "fdt-monaco-evk-staging.dtbo", "fdt-monaco-evk-sd-card.dtbo";
 		};
 		conf-111 {
 			compatible = "qcom,qcs8275-iot-subtype3-el2gh-staging";
-			fdt = "fdt-monaco-evk.dtb", "fdt-monaco-evk-ifp-mezzanine.dtbo", "fdt-monaco-evk-staging.dtbo";
+			fdt = "fdt-monaco-evk.dtb", "fdt-monaco-evk-ifp-mezzanine.dtbo", "fdt-monaco-evk-staging.dtbo", "fdt-monaco-evk-sd-card.dtbo";
 		};
 		conf-112 {
 			compatible = "qcom,kalambo-crd-camx";
 			fdt = "fdt-kalambo-crd.dtb", "fdt-kalambo-crd-camx.dtbo";
+		};
+		conf-113 {
+			compatible = "qcom,qcs6490-iot-camx-staging";
+			fdt = "fdt-qcs6490-rb3gen2-el2.dtb", "fdt-qcs6490-rb3gen2-vision-mezzanine-camx.dtbo", "fdt-qcs6490-rb3gen2-staging.dtbo";
+		};
+		conf-114 {
+			compatible = "qcom,qcs6490-iot-camx-el2gh-staging";
+			fdt = "fdt-qcs6490-rb3gen2.dtb", "fdt-qcs6490-rb3gen2-vision-mezzanine-camx.dtbo", "fdt-qcs6490-rb3gen2-staging.dtbo";
+		};
+		conf-115 {
+			compatible = "qcom,qcs6490-iot-subtype2-camx-staging";
+			fdt = "fdt-qcs6490-rb3gen2-vision-mezzanine-el2.dtb", "fdt-qcs6490-rb3gen2-vision-mezzanine-camx.dtbo", "fdt-qcs6490-rb3gen2-staging.dtbo";
+		};
+		conf-116 {
+			compatible = "qcom,qcs6490-iot-subtype2-camx-el2gh-staging";
+			fdt = "fdt-qcs6490-rb3gen2-vision-mezzanine.dtb", "fdt-qcs6490-rb3gen2-vision-mezzanine-camx.dtbo", "fdt-qcs6490-rb3gen2-staging.dtbo";
+		};
+		conf-117 {
+			compatible = "qcom,qcs6490-iot-subtype9-staging";
+			fdt = "fdt-qcs6490-rb3gen2-industrial-mezzanine-el2.dtb", "fdt-qcs6490-rb3gen2-industrial-mezzanine-staging.dtbo";
+		};
+		conf-118 {
+			compatible = "qcom,qcs9075-iot-subtype1-el2gh-staging";
+			fdt = "fdt-lemans-evk.dtb", "fdt-lemans-evk-ifp-mezzanine.dtbo", "fdt-lemans-staging.dtbo", "fdt-lemans-evk-staging.dtbo", "fdt-lemans-evk-sd-card.dtbo";
+		};
+		conf-119 {
+			compatible = "qcom,qcs9075-iot-subtype1-emmc-staging";
+			fdt = "fdt-lemans-evk.dtb", "fdt-lemans-evk-ifp-mezzanine.dtbo", "fdt-lemans-staging.dtbo", "fdt-lemans-evk-staging.dtbo", "fdt-lemans-evk-emmc.dtbo";
+		};
+		conf-120 {
+			compatible = "qcom,qcs9075-iot-subtype1-el2kvm-emmc-staging";
+			fdt = "fdt-lemans-evk.dtb", "fdt-lemans-evk-ifp-mezzanine.dtbo", "fdt-lemans-staging.dtbo", "fdt-lemans-el2.dtbo", "fdt-lemans-evk-staging.dtbo", "fdt-lemans-evk-emmc.dtbo";
+		};
+		conf-121 {
+			compatible = "qcom,qcs9075-iot-subtype1-el2gh-emmc-staging";
+			fdt = "fdt-lemans-evk.dtb", "fdt-lemans-evk-ifp-mezzanine.dtbo", "fdt-lemans-staging.dtbo", "fdt-lemans-evk-staging.dtbo", "fdt-lemans-evk-emmc.dtbo";
+		};
+		conf-122 {
+			compatible = "qcom,qcs9075-iot-subtype1-camx-staging";
+			fdt = "fdt-lemans-evk.dtb", "fdt-lemans-evk-ifp-mezzanine.dtbo", "fdt-lemans-evk-camx.dtbo", "fdt-lemans-staging.dtbo", "fdt-lemans-evk-staging.dtbo", "fdt-lemans-evk-sd-card.dtbo";
+		};
+		conf-123 {
+			compatible = "qcom,qcs9075-iot-subtype1-camx-el2kvm-staging";
+			fdt = "fdt-lemans-evk.dtb", "fdt-lemans-evk-ifp-mezzanine.dtbo", "fdt-lemans-evk-camx.dtbo", "fdt-lemans-staging.dtbo", "fdt-lemans-el2.dtbo", "fdt-lemans-camx-el2.dtbo", "fdt-lemans-evk-staging.dtbo", "fdt-lemans-evk-sd-card.dtbo";
+		};
+		conf-124 {
+			compatible = "qcom,qcs9075-iot-subtype1-camx-el2gh-staging";
+			fdt = "fdt-lemans-evk.dtb", "fdt-lemans-evk-ifp-mezzanine.dtbo", "fdt-lemans-evk-camx.dtbo", "fdt-lemans-staging.dtbo", "fdt-lemans-evk-staging.dtbo", "fdt-lemans-evk-sd-card.dtbo";
+		};
+		conf-125 {
+			compatible = "qcom,qcs9075-iot-subtype1-camx-emmc-staging";
+			fdt = "fdt-lemans-evk.dtb", "fdt-lemans-evk-ifp-mezzanine.dtbo", "fdt-lemans-evk-camx.dtbo", "fdt-lemans-staging.dtbo", "fdt-lemans-evk-staging.dtbo", "fdt-lemans-evk-emmc.dtbo";
+		};
+		conf-126 {
+			compatible = "qcom,qcs9075-iot-subtype1-camx-el2kvm-emmc-staging";
+			fdt = "fdt-lemans-evk.dtb", "fdt-lemans-evk-ifp-mezzanine.dtbo", "fdt-lemans-evk-camx.dtbo", "fdt-lemans-staging.dtbo", "fdt-lemans-el2.dtbo", "fdt-lemans-camx-el2.dtbo", "fdt-lemans-evk-staging.dtbo", "fdt-lemans-evk-emmc.dtbo";
+		};
+		conf-127 {
+			compatible = "qcom,qcs9075-iot-subtype1-camx-el2gh-emmc-staging";
+			fdt = "fdt-lemans-evk.dtb", "fdt-lemans-evk-ifp-mezzanine.dtbo", "fdt-lemans-evk-camx.dtbo", "fdt-lemans-staging.dtbo", "fdt-lemans-evk-staging.dtbo", "fdt-lemans-evk-emmc.dtbo";
+		};
+		conf-128 {
+			compatible = "qcom,qcs8275-iot-subtype3-emmc-staging";
+			fdt = "fdt-monaco-evk-el2.dtb", "fdt-monaco-evk-ifp-mezzanine.dtbo", "fdt-monaco-evk-staging.dtbo", "fdt-monaco-evk-emmc.dtbo";
+		};
+		conf-129 {
+			compatible = "qcom,qcs8275-iot-subtype3-el2gh-emmc-staging";
+			fdt = "fdt-monaco-evk.dtb", "fdt-monaco-evk-ifp-mezzanine.dtbo", "fdt-monaco-evk-staging.dtbo", "fdt-monaco-evk-emmc.dtbo";
+		};
+		conf-130 {
+			compatible = "qcom,qcs8275-iot-subtype3-camx-staging";
+			fdt = "fdt-monaco-evk-el2.dtb", "fdt-monaco-evk-ifp-mezzanine.dtbo", "fdt-monaco-evk-camx.dtbo", "fdt-monaco-camx-el2.dtbo", "fdt-monaco-evk-staging.dtbo", "fdt-monaco-evk-sd-card.dtbo";
+		};
+		conf-131 {
+			compatible = "qcom,qcs8275-iot-subtype3-camx-el2gh-staging";
+			fdt = "fdt-monaco-evk.dtb", "fdt-monaco-evk-ifp-mezzanine.dtbo", "fdt-monaco-evk-camx.dtbo", "fdt-monaco-evk-staging.dtbo", "fdt-monaco-evk-sd-card.dtbo";
+		};
+		conf-132 {
+			compatible = "qcom,qcs8275-iot-subtype3-camx-emmc-staging";
+			fdt = "fdt-monaco-evk-el2.dtb", "fdt-monaco-evk-ifp-mezzanine.dtbo", "fdt-monaco-evk-camx.dtbo", "fdt-monaco-camx-el2.dtbo", "fdt-monaco-evk-staging.dtbo", "fdt-monaco-evk-emmc.dtbo";
+		};
+		conf-133 {
+			compatible = "qcom,qcs8275-iot-subtype3-camx-el2gh-emmc-staging";
+			fdt = "fdt-monaco-evk.dtb", "fdt-monaco-evk-ifp-mezzanine.dtbo", "fdt-monaco-evk-camx.dtbo", "fdt-monaco-evk-staging.dtbo", "fdt-monaco-evk-emmc.dtbo";
 		};
 	};
 };
