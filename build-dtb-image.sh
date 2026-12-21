@@ -109,7 +109,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 DTB_BIN_SIZE=4         # Default FAT image size (MB)
 DTB_BIN="dtb.bin"      # Default output image filename
-PRUNE=0                # Prune ITS entries whose DTB/DTBO is absent from source
+PRUNE=""               # "", "configs" or "overlays"; see --prune-configs/--prune-overlays
 
 DTB_SRC=""             # DTB source directory (resolved; required via one mode)
 
@@ -162,9 +162,17 @@ Usage: $0 (--kernel-deb <kernel.deb> | --dtb-src <path>) [--soc <soc>...] [--boa
 
   --out,       -out          Output image filename (default: dtb.bin)
 
-  --prune,     -prune        Prune ITS entries of dtb(o) based on kernel provided.
-                             dtb.bin is created from reduced its file. there is
-                             risk of missing dtb(o) due to kernel and finding it out during boot.
+  --prune-configs, -prune-configs
+                             Drop ITS images whose DTB/DTBO is absent from the
+                             source, and every configuration referencing one of
+                             them.
+  --prune-overlays, -prune-overlays
+                             Drop ITS images whose DTB/DTBO is absent from the
+                             source; drop a missing DTBO from the configurations
+                             referencing it, but drop a configuration whose DTB
+                             is missing. Missing optional overlays then only
+                             lose that feature rather than the whole board.
+  --prune,     -prune        Deprecated alias for --prune-configs.
 
 Notes:
   - Exactly one of --kernel-deb or --dtb-src must be provided.
@@ -347,7 +355,16 @@ while [[ $# -gt 0 ]]; do
             shift 2
             ;;
         -prune|--prune)
-            PRUNE=1
+            echo "[WARN] --prune is deprecated, use --prune-configs or --prune-overlays" >&2
+            PRUNE=configs
+            shift 1
+            ;;
+        -prune-configs|--prune-configs)
+            PRUNE=configs
+            shift 1
+            ;;
+        -prune-overlays|--prune-overlays)
+            PRUNE=overlays
             shift 1
             ;;
         -soc|--soc)
@@ -581,62 +598,78 @@ else
 fi
 
 # -----------------------------------------------------------------------
-# Step 3b. Prune ITS (only when --prune is given)
+# Step 3b. Prune ITS (only with --prune-configs or --prune-overlays)
 #
 # For every image entry whose /incbin/ DTB/DTBO is absent from the staged
-# source, the entry is dropped.  Any configuration referencing a dropped
-# label is also dropped. The staged ITS is overwritten in-place so that
+# source, the entry is dropped.  With --prune-configs, any configuration
+# referencing a dropped label is also dropped; with --prune-overlays, a
+# dropped DTBO label is removed from the configurations referencing it,
+# and only configurations referencing a dropped DTB are dropped. The staged
+# ITS is overwritten in-place so that
 # Step 4 (mkimage) sees the reduced file.
 # fdt label is also dropped. Remaining configurations are
 # renumbered sequentially (conf-1, conf-2, …) to close any gaps left by
 # dropped entries.
 # -----------------------------------------------------------------------
-if (( PRUNE )); then
-    echo "[INFO] --prune: rewriting ITS to include only DTBs present in source..."
+if [[ -n "${PRUNE}" ]]; then
+    echo "[INFO] --prune-${PRUNE}: rewriting ITS to include only DTBs present in source..."
 
     _pruned_its="${FIT_STAGE}/${DEFAULT_ITS_FILE}.pruned"
 
     # Two-file awk: first input = available DTB basenames (via find); second = ITS.
     # NR==FNR processes the first file to build avail_dtbs[]; the rest rewrites the ITS.
-    awk '
+    awk -v mode="${PRUNE}" '
 NR == FNR { avail_dtbs[$1] = 1; next }
 BEGIN { avail_labels["fdt-qcom-metadata.dtb"] = 1
         in_block=0; skip_block=0; is_conf=0; buf=""; cur_label=""
-        cur_compat=""; conf_counter=0 }
+        cur_compat=""; conf_counter=0; dropped_dtbos="" }
 /^[[:space:]]+fdt-[^ ]+ \{$/ {
     in_block=1; is_conf=0; skip_block=0; cur_label=$1; buf=$0"\n"; next }
 /^[[:space:]]+conf-[0-9]+ \{$/ {
     in_block=1; is_conf=1; skip_block=0; cur_compat=""; buf=$0"\n"; next }
 in_block {
-    buf=buf $0"\n"
+    line=$0
     if (is_conf && /compatible =/) {
         match($0, /"[^"]+"/); cur_compat=substr($0,RSTART+1,RLENGTH-2) }
     if (!is_conf && /\/incbin\//) {
         if (!(cur_label in avail_labels)) {
             split($0,q,"\""); n=split(q[2],p,"/"); dtb=p[n]
             if (dtb in avail_dtbs) avail_labels[cur_label]=1
-            else { skip_block=1; print "[WARN] --prune: dropped fdt: "dtb >"/dev/stderr" }
+            else { skip_block=1; print "[WARN] --prune-" mode ": dropped fdt: "dtb >"/dev/stderr" }
         }
     }
     if (is_conf && /fdt =/) {
-        tmp=$0
+        # with --prune-overlays, keep the conf without its missing DTBOs
+        # as long as all its DTBs are present
+        tmp=$0; kept=""
         while (match(tmp,/"fdt-[^"]+"/)>0) {
             ref=substr(tmp,RSTART+1,RLENGTH-2)
-            if (!(ref in avail_labels)) skip_block=1
             tmp=substr(tmp,RSTART+RLENGTH)
+            if (ref in avail_labels) kept=kept (kept == "" ? "" : ", ") "\"" ref "\""
+            else if (mode == "overlays" && ref ~ /\.dtbo$/) dropped_dtbos=dropped_dtbos " " ref
+            else skip_block=1
+        }
+        if (kept == "") skip_block=1
+        if (dropped_dtbos != "") {
+            match($0, /^[[:space:]]*/)
+            line=substr($0, 1, RLENGTH) "fdt = " kept ";"
         }
     }
+    buf=buf line"\n"
     if (/^[[:space:]]+\};$/) {
         if (!skip_block) {
             if (is_conf) {
                 conf_counter++
                 sub(/conf-[0-9]+/, "conf-" conf_counter, buf)
+                if (dropped_dtbos != "")
+                    print "[WARN] --prune-overlays: conf (compatible=\"" cur_compat "\") without:" dropped_dtbos >"/dev/stderr"
             }
             sub(/\n$/, "", buf); print buf
         } else if (is_conf) {
-            print "[WARN] --prune: dropped conf (compatible=\"" cur_compat "\"): missing DTB(s)" >"/dev/stderr"
+            print "[WARN] --prune-" mode ": dropped conf (compatible=\"" cur_compat "\"): missing DTB(s)" >"/dev/stderr"
         }
         in_block=0; buf=""; skip_block=0; is_conf=0; cur_label=""; cur_compat=""
+        dropped_dtbos=""
     }
     next
 }
@@ -646,13 +679,13 @@ in_block {
   "${FIT_STAGE}/${DEFAULT_ITS_FILE}" > "${_pruned_its}"
 
     if ! grep -q 'conf-[0-9]' "${_pruned_its}"; then
-        echo "[ERROR] --prune: no configuration entries remain after pruning." >&2
+        echo "[ERROR] --prune-${PRUNE}: no configuration entries remain after pruning." >&2
         echo "        Verify the source contains DTBs referenced by the ITS." >&2
         exit 1
     fi
 
     mv "${_pruned_its}" "${FIT_STAGE}/${DEFAULT_ITS_FILE}"
-    echo "[INFO] --prune: ITS rewritten successfully."
+    echo "[INFO] --prune-${PRUNE}: ITS rewritten successfully."
     echo "[INFO] Remaining ITS image entries:"
     grep -P "^[[:space:]]+fdt-" "${FIT_STAGE}/${DEFAULT_ITS_FILE}" | \
         sed 's/^[[:space:]]*/        /' || true
