@@ -25,6 +25,7 @@ DTB_BIN="dtb.bin"
 DTB_BIN_SIZE=4
 SOC_FILTER=()
 BOARD_FILTER=()
+COMPRESS="none"
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -34,6 +35,7 @@ while [[ $# -gt 0 ]]; do
         --kobj)          KOBJ="$2";          shift 2 ;;
         --out)           DTB_BIN="$2";       shift 2 ;;
         --size)          DTB_BIN_SIZE="$2";  shift 2 ;;
+        --compress)      COMPRESS="$2";      shift 2 ;;
         --soc)
             shift
             while [[ $# -gt 0 && "$1" != --* && "$1" != -* ]]; do
@@ -77,6 +79,7 @@ echo "[INFO] Built $(find "${DTB_SRC}" \( -name '*.dtb' -o -name '*.dtbo' \) | w
 _extra_args=()
 for _s in "${SOC_FILTER[@]+"${SOC_FILTER[@]}"}";   do _extra_args+=(--soc   "$_s"); done
 for _b in "${BOARD_FILTER[@]+"${BOARD_FILTER[@]}"}"; do _extra_args+=(--board "$_b"); done
+[[ "${COMPRESS}" != "none" ]] && _extra_args+=(--compress "${COMPRESS}")
 
 "${SCRIPT_DIR}/build-dtb-image.sh" \
     --dtb-src "${DTB_SRC}" \

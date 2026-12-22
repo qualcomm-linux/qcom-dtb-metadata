@@ -49,6 +49,8 @@
 #              #define FIT_BINARY_FILE    L"\\qclinux_fit.img"
 #              #define COMBINED_DTB_FILE  L"\\combined-dtb.dtb"
 #              #define SECONDARY_DTB_FILE L"\\secondary-dtb.dtb"
+#     4b. (optional, --compress lzma) LZMA-compress the whole qclinux_fit.img.
+#         The firmware must decompress it after loading, before parsing the FIT.
 #     5. Pack qclinux_fit.img into a FAT image.
 #
 # Usage:
@@ -110,6 +112,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DTB_BIN_SIZE=4         # Default FAT image size (MB)
 DTB_BIN="dtb.bin"      # Default output image filename
 PRUNE=""               # "", "configs" or "overlays"; see --prune-configs/--prune-overlays
+
+COMPRESS="none"        # FIT DTB payload compression: none|lzma
 
 DTB_SRC=""             # DTB source directory (resolved; required via one mode)
 
@@ -173,6 +177,15 @@ Usage: $0 (--kernel-deb <kernel.deb> | --dtb-src <path>) [--soc <soc>...] [--boa
                              is missing. Missing optional overlays then only
                              lose that feature rather than the whole board.
   --prune,     -prune        Deprecated alias for --prune-configs.
+
+  --compress,  -compress     Compress the FIT DTB image. One of:
+                               none  (default) store qclinux_fit.img uncompressed
+                               lzma        LZMA-compress the whole qclinux_fit.img
+                             with the bundled lzma_edk2.py (requires python3 built
+                             with the stdlib 'lzma' module).
+                             NOTE: the consuming firmware must decompress the whole
+                             qclinux_fit.img after loading it, or the device will
+                             not boot.
 
 Notes:
   - Exactly one of --kernel-deb or --dtb-src must be provided.
@@ -367,6 +380,10 @@ while [[ $# -gt 0 ]]; do
             PRUNE=overlays
             shift 1
             ;;
+        -compress|--compress)
+            COMPRESS="${2:-}"
+            shift 2
+            ;;
         -soc|--soc)
             shift
             while [[ $# -gt 0 && "$1" != --* && "$1" != -* ]]; do
@@ -405,6 +422,15 @@ if ! [[ "${DTB_BIN_SIZE}" =~ ^[0-9]+$ ]] || (( DTB_BIN_SIZE <= 0 )); then
     echo "[ERROR] --size must be a positive integer (MB), got '${DTB_BIN_SIZE}'." >&2
     exit 1
 fi
+
+# Validate compression mode
+case "${COMPRESS}" in
+    none|lzma) ;;
+    *)
+        echo "[ERROR] --compress must be 'none' or 'lzma', got '${COMPRESS}'." >&2
+        exit 1
+        ;;
+esac
 
 # Validate --soc and --board against qcom-metadata.dts subnodes
 if [[ ${#BOARD_FILTER[@]} -gt 0 && ${#SOC_FILTER[@]} -eq 0 ]]; then
@@ -453,6 +479,19 @@ require_cmd mktemp
 require_cmd cp
 require_cmd dtc
 require_cmd mkimage
+
+# Check the LZMA backend up front so we fail fast before doing any work.
+if [[ "${COMPRESS}" == "lzma" ]]; then
+    require_cmd python3
+    if ! python3 -c 'import lzma' >/dev/null 2>&1; then
+        echo "[ERROR] python3 lacks the 'lzma' module; cannot --compress lzma." >&2
+        exit 1
+    fi
+    if [[ ! -f "${SCRIPT_DIR}/lzma_edk2.py" ]]; then
+        echo "[ERROR] Bundled compressor '${SCRIPT_DIR}/lzma_edk2.py' is missing." >&2
+        exit 1
+    fi
+fi
 
 # ----------------------------- Resolve DTB_SRC -------------------------------
 
@@ -696,6 +735,7 @@ in_block {
 
     unset _pruned_its
 fi
+
 # -----------------------------------------------------------------------
 # Step 4. Generate qclinux_fit.img via mkimage
 # -----------------------------------------------------------------------
@@ -715,6 +755,26 @@ echo "[INFO] Running mkimage to generate qclinux_fit.img..."
 echo "[INFO] qclinux_fit.img generated:"
 ls -lh "${FIT_STAGE}/out/qclinux_fit.img"
 file "${FIT_STAGE}/out/qclinux_fit.img"
+
+# -----------------------------------------------------------------------
+# Step 4b. Compress the whole FIT image (only when --compress lzma)
+#
+# The finished qclinux_fit.img is replaced in place with its LZMA-compressed
+# form (see lzma_edk2.py for the .lzma byte layout), keeping the same name.
+# The consuming UEFI firmware must decompress the whole blob after loading it
+# and before parsing the FIT.  Whole-image compression (vs per-node) is smaller
+# here because the many DTBs are highly similar and share one LZMA dictionary.
+# -----------------------------------------------------------------------
+if [[ "${COMPRESS}" == "lzma" ]]; then
+    _fit="${FIT_STAGE}/out/qclinux_fit.img"
+    echo "[INFO] --compress lzma: compressing the whole FIT image..."
+    python3 "${SCRIPT_DIR}/lzma_edk2.py" "${_fit}" "${_fit}.lz"
+    # One stat call yields both sizes (uncompressed, then compressed).
+    { read -r _sz_before; read -r _sz_after; } < <(stat -c%s "${_fit}" "${_fit}.lz")
+    mv -f "${_fit}.lz" "${_fit}"
+    echo "[INFO] Compressed qclinux_fit.img: ${_sz_before} -> ${_sz_after} bytes"
+    unset _fit _sz_before _sz_after
+fi
 
 # -----------------------------------------------------------------------
 # Step 5. Pack qclinux_fit.img into a FAT image
