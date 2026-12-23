@@ -804,7 +804,7 @@
 			fdt = "fdt-mahua-qcb.dtb";
 		};
 		conf-102 {
-			compatible = "qcom,hamoa-come-el2gh";
+			compatible = "qcom,hamoa-come";
 			fdt = "fdt-hamoa-advantech-som-db5830.dtb";
 		};
 		conf-103 {
