@@ -258,8 +258,16 @@
 		fdt-shikra-iqs-evk.dtb {
 			data = /incbin/("./arch/arm64/boot/dts/qcom/shikra-iqs-evk.dtb");
 		};
+		fdt-shikra-cqm-cqs-evk-m2-wifi-bt.dtbo {
+			data = /incbin/("./arch/arm64/boot/dts/qcom/shikra-cqm-cqs-evk-m2-wifi-bt.dtbo");
+			type = "flat_dt";
+		};
 		fdt-shikra-iqs-evk-m2-wifi-bt.dtbo {
 			data = /incbin/("./arch/arm64/boot/dts/qcom/shikra-iqs-evk-m2-wifi-bt.dtbo");
+			type = "flat_dt";
+		};
+		fdt-shikra-el2.dtbo {
+			data = /incbin/("./arch/arm64/boot/dts/qcom/shikra-el2.dtbo");
 			type = "flat_dt";
 		};
 		fdt-shikra-cqm-evk-el2.dtb {
@@ -870,6 +878,14 @@
 		conf-118 {
 			compatible = "qcom,shikraiqs-itp-r8.0-subtype1-camx";
 			fdt = "fdt-shikra-iqs-evk.dtb", "fdt-shikra-iqs-evk-m2-wifi-bt.dtbo", "fdt-shikra-iqs-evk-camx.dtbo";
+		};
+		conf-119 {
+			compatible = "qcom,shikracqm-itp-r8.0-subtype0";
+			fdt = "fdt-shikra-cqm-evk.dtb", "fdt-shikra-cqm-cqs-evk-m2-wifi-bt.dtbo", "fdt-shikra-cqm-evk-camx.dtbo", "fdt-shikra-el2.dtbo";
+		};
+		conf-120 {
+			compatible = "qcom,shikracqs-itp-r8.0-subtype0";
+			fdt = "fdt-shikra-cqs-evk.dtb", "fdt-shikra-cqm-cqs-evk-m2-wifi-bt.dtbo", "fdt-shikra-cqs-evk-camx.dtbo", "fdt-shikra-el2.dtbo";
 		};
 	};
 };
