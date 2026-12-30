@@ -871,5 +871,21 @@
 			compatible = "qcom,shikraiqs-itp-r8.0-subtype1-camx";
 			fdt = "fdt-shikra-iqs-evk.dtb", "fdt-shikra-iqs-evk-m2-wifi-bt.dtbo", "fdt-shikra-iqs-evk-camx.dtbo";
 		};
+		conf-119 {
+			compatible = "qcom,hamoa-evk-camx-staging";
+			fdt = "fdt-hamoa-iot-evk.dtb", "fdt-hamoa-evk-camx.dtbo", "fdt-hamoa-evk-staging.dtbo", "fdt-hamoa-staging.dtbo";
+		};
+		conf-120 {
+			compatible = "qcom,hamoa-evk-camx-el2kvm-staging";
+			fdt = "fdt-hamoa-iot-evk-el2.dtb", "fdt-hamoa-evk-camx.dtbo", "fdt-hamoa-camx-el2.dtbo", "fdt-hamoa-evk-staging.dtbo", "fdt-hamoa-staging.dtbo";
+		};
+		conf-121 {
+			compatible = "qcom,purwa-evk-camx-staging";
+			fdt = "fdt-purwa-iot-evk.dtb", "fdt-purwa-evk-camx.dtbo", "fdt-purwa-evk-staging.dtbo", "fdt-purwa-staging.dtbo";
+		};
+		conf-122 {
+			compatible = "qcom,purwa-evk-camx-el2kvm-staging";
+			fdt = "fdt-purwa-iot-evk-el2.dtb", "fdt-purwa-evk-camx.dtbo", "fdt-purwa-camx-el2.dtbo", "fdt-purwa-evk-staging.dtbo", "fdt-purwa-staging.dtbo";
+		};
 	};
 };
