@@ -871,5 +871,29 @@
 			compatible = "qcom,shikraiqs-itp-r8.0-subtype1-camx";
 			fdt = "fdt-shikra-iqs-evk.dtb", "fdt-shikra-iqs-evk-m2-wifi-bt.dtbo", "fdt-shikra-iqs-evk-camx.dtbo";
 		};
+		conf-119 {
+			compatible = "qcom,qcs8275-iot-subtype3-camx";
+			fdt = "fdt-monaco-evk-el2.dtb", "fdt-monaco-evk-ifp-mezzanine.dtbo", "fdt-monaco-evk-camx.dtbo", "fdt-monaco-camx-el2.dtbo", "fdt-monaco-evk-sd-card.dtbo";
+		};
+		conf-120 {
+			compatible = "qcom,qcs8275-iot-subtype3-camx-staging";
+			fdt = "fdt-monaco-evk-el2.dtb", "fdt-monaco-evk-ifp-mezzanine.dtbo", "fdt-monaco-evk-camx.dtbo", "fdt-monaco-camx-el2.dtbo", "fdt-monaco-evk-sd-card.dtbo", "fdt-monaco-evk-staging.dtbo";
+		};
+		conf-121 {
+			compatible = "qcom,qcs9075-iot-subtype1-camx-emmc";
+			fdt = "fdt-lemans-evk-el2.dtb", "fdt-lemans-evk-ifp-mezzanine.dtbo", "fdt-lemans-evk-camx.dtbo", "fdt-lemans-camx-el2.dtbo", "fdt-lemans-evk-emmc.dtbo";
+		};
+		conf-122 {
+			compatible = "qcom,qcs8275-iot-subtype3-camx-emmc";
+			fdt = "fdt-monaco-evk-el2.dtb", "fdt-monaco-evk-ifp-mezzanine.dtbo", "fdt-monaco-evk-camx.dtbo", "fdt-monaco-camx-el2.dtbo", "fdt-monaco-evk-emmc.dtbo";
+		};
+		conf-123 {
+			compatible = "qcom,qcs9075-iot-subtype1-camx-emmc-staging";
+			fdt = "fdt-lemans-evk.dtb", "fdt-lemans-evk-ifp-mezzanine.dtbo", "fdt-lemans-evk-camx.dtbo", "fdt-lemans-evk-emmc.dtbo", "fdt-lemans-staging.dtbo", "fdt-lemans-evk-staging.dtbo";
+		};
+		conf-124 {
+			compatible = "qcom,qcs8275-iot-subtype3-camx-emmc-staging";
+			fdt = "fdt-monaco-evk-el2.dtb", "fdt-monaco-evk-ifp-mezzanine.dtbo", "fdt-monaco-evk-camx.dtbo", "fdt-monaco-camx-el2.dtbo", "fdt-monaco-evk-emmc.dtbo", "fdt-monaco-evk-staging.dtbo";
+		};
 	};
 };
